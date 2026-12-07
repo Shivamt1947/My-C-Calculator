@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.15)
+
+project(Calculator)
+
+set(CMAKE_CXX_STANDARD 17)
+
+# Create executable
+add_executable(Calculator main.cpp)
+
+# Include MathLibrary header
+target_include_directories(Calculator PRIVATE
+    ${CMAKE_SOURCE_DIR}/Mathlibrary/include
+)
+
+# Link DLL
+target_link_libraries(Calculator PRIVATE
+    ${CMAKE_SOURCE_DIR}/Mathlibrary/lib/MathLibrary.dll
+)
+
+# Copy DLL beside executable
+add_custom_command(TARGET Calculator POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_SOURCE_DIR}/Mathlibrary/lib/MathLibrary.dll"
+    "$<TARGET_FILE_DIR:Calculator>"
+)
