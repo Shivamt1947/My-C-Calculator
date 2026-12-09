@@ -1,25 +1,72 @@
+
 cmake_minimum_required(VERSION 3.15)
 
-project(Calculator)
+project(Calculator LANGUAGES CXX)
 
+# C++ Configuration
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Create executable
-add_executable(Calculator main.cpp)
+# GTK Location
+set(GTK_ROOT "${CMAKE_SOURCE_DIR}/gtk")
 
-# Include MathLibrary header
+# MathLibrary Location
+set(MATHLIB_ROOT "${CMAKE_SOURCE_DIR}/Mathlibrary")
+
+# Create Calculator Executable
+add_executable(Calculator
+    main.cpp
+)
+
+# MathLibrary Headers
 target_include_directories(Calculator PRIVATE
-    ${CMAKE_SOURCE_DIR}/Mathlibrary/include
+    "${MATHLIB_ROOT}/include"
 )
 
-# Link DLL
+# MathLibrary Static Library
 target_link_libraries(Calculator PRIVATE
-    ${CMAKE_SOURCE_DIR}/Mathlibrary/lib/MathLibrary.dll
+    "${MATHLIB_ROOT}/lib/libMathLibrary.a"
 )
 
-# Copy DLL beside executable
+# GTK Configuration
+set(ENV{PKG_CONFIG_PATH}
+    "${GTK_ROOT}/lib/pkgconfig"
+)
+
+find_package(PkgConfig REQUIRED)
+
+pkg_check_modules(GTK4 REQUIRED IMPORTED_TARGET gtk4)
+
+# Link GTK4
+target_link_libraries(Calculator PRIVATE
+    PkgConfig::GTK4
+)
+
+# Copy MathLibrary DLL
 add_custom_command(TARGET Calculator POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${CMAKE_SOURCE_DIR}/Mathlibrary/lib/MathLibrary.dll"
+    "${MATHLIB_ROOT}/lib/MathLibrary.dll"
     "$<TARGET_FILE_DIR:Calculator>"
+    COMMENT "Copying MathLibrary.dll"
 )
+
+# Copy GTK DLLs
+file(GLOB GTK_DLLS
+    "${GTK_ROOT}/bin/*.dll"
+)
+
+foreach(DLL ${GTK_DLLS})
+    add_custom_command(TARGET Calculator POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${DLL}"
+        "$<TARGET_FILE_DIR:Calculator>"
+        COMMENT "Copying GTK DLL: ${DLL}"
+    )
+endforeach()
+
+# Build Information
+message(STATUS "C++ Compiler: ${CMAKE_CXX_COMPILER}")
+message(STATUS "GTK Root: ${GTK_ROOT}")
+message(STATUS "MathLibrary Root: ${MATHLIB_ROOT}")
+message(STATUS "Calculator configured successfully!")

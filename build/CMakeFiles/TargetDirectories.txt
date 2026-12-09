@@ -1,3 +1,0 @@
-C:/calculator/build/CMakeFiles/Calculator.dir
-C:/calculator/build/CMakeFiles/edit_cache.dir
-C:/calculator/build/CMakeFiles/rebuild_cache.dir

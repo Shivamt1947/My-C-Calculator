@@ -1,12 +1,89 @@
-#include <iostream>
-#include "mathlibrary/mathlibrary.h"
+#include <gtk/gtk.h>
 
-int main()
+static void
+activate (GtkApplication *app,
+          gpointer        user_data)
 {
-    std::cout << "Addition: " << MathLibrary::Add(10, 5) << std::endl;
-    std::cout << "Subtraction: " << MathLibrary::Subtract(10, 5) << std::endl;
-    std::cout << "Multiplication: " << MathLibrary::Multiply(10, 5) << std::endl;
-    std::cout << "Division: " << MathLibrary::Divide(10, 5) << std::endl;
-    std::cout<<"hello world";
-    return 0;
+  GtkWidget *window;
+
+  window = gtk_application_window_new (app);
+  gtk_window_set_title (GTK_WINDOW (window), "Calculator");
+  gtk_window_set_default_size (GTK_WINDOW (window), 500, 500);
+  gtk_window_maximize (GTK_WINDOW (window));
+  gtk_window_present (GTK_WINDOW (window));
+
+
+  GtkWidget* grid = gtk_grid_new();
+  gtk_grid_set_column_homogeneous(GTK_GRID(grid), TRUE);
+  gtk_grid_set_row_homogeneous(GTK_GRID(grid), TRUE);
+  gtk_widget_set_hexpand(grid, TRUE);
+  gtk_widget_set_vexpand(grid, TRUE);
+
+  GtkWidget* box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+  gtk_widget_set_halign(box, GTK_ALIGN_FILL);
+  gtk_widget_set_valign(box, GTK_ALIGN_FILL);
+  gtk_widget_set_margin_start(box, 16);
+  gtk_widget_set_margin_end(box, 16);
+  gtk_widget_set_margin_top(box, 16);
+  gtk_widget_set_margin_bottom(box, 16);
+
+  gtk_grid_attach(GTK_GRID(grid), box, 1, 1, 2, 2);
+  gtk_window_set_child(GTK_WINDOW(window), grid);
+
+  GtkWidget* top_spacer = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_widget_set_vexpand(top_spacer, TRUE);
+  gtk_box_append(GTK_BOX(box), top_spacer);
+
+  GtkWidget* Answer = gtk_text_view_new();
+  GtkTextBuffer* buffer =
+    gtk_text_view_get_buffer(GTK_TEXT_VIEW(Answer));
+gtk_text_buffer_set_text(buffer, "Your text here", -1);
+  gtk_box_append(GTK_BOX(box), Answer);
+
+  GtkWidget* First_number = gtk_entry_new();
+    gtk_entry_set_placeholder_text(GTK_ENTRY(First_number), "Enter your first number");
+    gtk_box_append(GTK_BOX(box), First_number);
+    
+  GtkWidget* Second_number = gtk_entry_new();
+    gtk_entry_set_placeholder_text(GTK_ENTRY(Second_number), "Enter your second number");
+    gtk_box_append(GTK_BOX(box), Second_number);
+
+    GtkWidget* addition = gtk_button_new_with_label("Add (+)");
+  // g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), entry);
+  gtk_box_append(GTK_BOX(box), addition);
+
+  
+    GtkWidget* subtraction = gtk_button_new_with_label("Subtract (-)");
+  // g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), entry);
+  gtk_box_append(GTK_BOX(box), subtraction);
+
+  
+    GtkWidget* multiplication = gtk_button_new_with_label("Multiply (*)");
+  // g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), entry);
+  gtk_box_append(GTK_BOX(box), multiplication);
+
+  
+    GtkWidget* division = gtk_button_new_with_label("Divide (/)");
+  // g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), entry);
+  gtk_box_append(GTK_BOX(box), division);
+
+
+  GtkWidget* bottom_spacer = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+  gtk_widget_set_vexpand(bottom_spacer, TRUE);
+  gtk_box_append(GTK_BOX(box), bottom_spacer);
+}
+
+int
+main (int    argc,
+      char **argv)
+{
+  GtkApplication *app;
+  int status;
+
+  app = gtk_application_new ("org.gtk.example", G_APPLICATION_DEFAULT_FLAGS);
+  g_signal_connect (app, "activate", G_CALLBACK (activate), NULL);
+  status = g_application_run (G_APPLICATION (app), argc, argv);
+  g_object_unref (app);
+
+  return status;
 }
