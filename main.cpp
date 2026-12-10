@@ -1,7 +1,92 @@
 #include <gtk/gtk.h>
+// #include "gtkbox.h"
+#include "mathlibrary.h"
 
-static void
-activate (GtkApplication *app,
+static GtkWidget *First_number;
+static GtkWidget *Second_number;
+
+static void on_add_click(GtkButton *, gpointer answer_out)
+{
+  GtkWidget *answer = GTK_WIDGET(answer_out);
+  const char *first =
+      gtk_editable_get_text(GTK_EDITABLE(First_number));
+  const char *second =
+      gtk_editable_get_text(GTK_EDITABLE(Second_number));
+
+  char *end_first = nullptr;
+  char *end_second = nullptr;
+  gint64 first_int = g_ascii_strtoll(first,&end_first, 10);
+  gint64 second_int = g_ascii_strtoll(second, &end_second, 10);
+
+  char result[64]; 
+  g_snprintf(result, sizeof result, "Sum: %" G_GINT64_FORMAT,
+           first_int + second_int);
+gtk_label_set_text(GTK_LABEL(answer), result);
+  // g_print("First: %s, Second: %s\n", first, second);
+}
+
+static void on_sub_click(GtkButton *, gpointer answer_out)
+{
+  GtkWidget *answer = GTK_WIDGET(answer_out);
+  const char *first =
+      gtk_editable_get_text(GTK_EDITABLE(First_number));
+  const char *second =
+      gtk_editable_get_text(GTK_EDITABLE(Second_number));
+
+  char *end_first = nullptr;
+  char *end_second = nullptr;
+  gint64 first_int = g_ascii_strtoll(first,&end_first, 10);
+  gint64 second_int = g_ascii_strtoll(second, &end_second, 10);
+
+  char result[64]; 
+  g_snprintf(result, sizeof result, "Sum: %" G_GINT64_FORMAT,
+           first_int - second_int);
+gtk_label_set_text(GTK_LABEL(answer), result);
+  // g_print("First: %s, Second: %s\n", first, second);
+}
+
+static void on_mul_click(GtkButton *, gpointer answer_out)
+{
+  GtkWidget *answer = GTK_WIDGET(answer_out);
+  const char *first =
+      gtk_editable_get_text(GTK_EDITABLE(First_number));
+  const char *second =
+      gtk_editable_get_text(GTK_EDITABLE(Second_number));
+
+  char *end_first = nullptr;
+  char *end_second = nullptr;
+  gint64 first_int = g_ascii_strtoll(first,&end_first, 10);
+  gint64 second_int = g_ascii_strtoll(second, &end_second, 10);
+
+  char result[64]; 
+  g_snprintf(result, sizeof result, "Sum: %" G_GINT64_FORMAT,
+           first_int * second_int);
+gtk_label_set_text(GTK_LABEL(answer), result);
+  // g_print("First: %s, Second: %s\n", first, second);
+}
+
+static void on_div_click(GtkButton *, gpointer answer_out)
+{
+  GtkWidget *answer = GTK_WIDGET(answer_out);
+  const char *first =
+      gtk_editable_get_text(GTK_EDITABLE(First_number));
+  const char *second =
+      gtk_editable_get_text(GTK_EDITABLE(Second_number));
+
+  char *end_first = nullptr;
+  char *end_second = nullptr;
+  gint64 first_int = g_ascii_strtoll(first,&end_first, 10);
+  gint64 second_int = g_ascii_strtoll(second, &end_second, 10);
+
+  char result[64]; 
+  g_snprintf(result, sizeof result, "Sum: %" G_GINT64_FORMAT,
+           first_int / second_int);
+gtk_label_set_text(GTK_LABEL(answer), result);
+  // g_print("First: %s, Second: %s\n", first, second);
+}
+
+
+static void activate (GtkApplication *app,
           gpointer        user_data)
 {
   GtkWidget *window;
@@ -10,7 +95,6 @@ activate (GtkApplication *app,
   gtk_window_set_title (GTK_WINDOW (window), "Calculator");
   gtk_window_set_default_size (GTK_WINDOW (window), 500, 500);
   gtk_window_maximize (GTK_WINDOW (window));
-  gtk_window_present (GTK_WINDOW (window));
 
 
   GtkWidget* grid = gtk_grid_new();
@@ -34,43 +118,42 @@ activate (GtkApplication *app,
   gtk_widget_set_vexpand(top_spacer, TRUE);
   gtk_box_append(GTK_BOX(box), top_spacer);
 
-  GtkWidget* Answer = gtk_text_view_new();
-  GtkTextBuffer* buffer =
-    gtk_text_view_get_buffer(GTK_TEXT_VIEW(Answer));
-gtk_text_buffer_set_text(buffer, "Your text here", -1);
+  GtkWidget* Answer = gtk_label_new("Your text here");
   gtk_box_append(GTK_BOX(box), Answer);
 
-  GtkWidget* First_number = gtk_entry_new();
+  First_number = gtk_entry_new();
     gtk_entry_set_placeholder_text(GTK_ENTRY(First_number), "Enter your first number");
     gtk_box_append(GTK_BOX(box), First_number);
     
-  GtkWidget* Second_number = gtk_entry_new();
+  Second_number = gtk_entry_new();
     gtk_entry_set_placeholder_text(GTK_ENTRY(Second_number), "Enter your second number");
     gtk_box_append(GTK_BOX(box), Second_number);
 
     GtkWidget* addition = gtk_button_new_with_label("Add (+)");
-  // g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), entry);
+  g_signal_connect(addition, "clicked", G_CALLBACK(on_add_click), Answer);
   gtk_box_append(GTK_BOX(box), addition);
 
   
     GtkWidget* subtraction = gtk_button_new_with_label("Subtract (-)");
-  // g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), entry);
+  g_signal_connect(subtraction, "clicked", G_CALLBACK(on_sub_click), Answer);
   gtk_box_append(GTK_BOX(box), subtraction);
 
   
     GtkWidget* multiplication = gtk_button_new_with_label("Multiply (*)");
-  // g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), entry);
+  g_signal_connect(multiplication, "clicked", G_CALLBACK(on_mul_click), Answer);
   gtk_box_append(GTK_BOX(box), multiplication);
 
   
     GtkWidget* division = gtk_button_new_with_label("Divide (/)");
-  // g_signal_connect(button, "clicked", G_CALLBACK(on_button_clicked), entry);
+  g_signal_connect(division, "clicked", G_CALLBACK(on_div_click), Answer);
   gtk_box_append(GTK_BOX(box), division);
 
 
   GtkWidget* bottom_spacer = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
   gtk_widget_set_vexpand(bottom_spacer, TRUE);
   gtk_box_append(GTK_BOX(box), bottom_spacer);
+
+  gtk_window_present(GTK_WINDOW(window));
 }
 
 int
