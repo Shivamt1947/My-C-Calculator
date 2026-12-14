@@ -3,6 +3,20 @@ cmake_minimum_required(VERSION 3.15)
 
 project(Calculator LANGUAGES CXX)
 
+if(WIN32)
+    if(MINGW)
+        get_filename_component(CALCULATOR_CXX_COMPILER_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+        find_program(CALCULATOR_WINDRES_EXECUTABLE windres
+            HINTS "${CALCULATOR_CXX_COMPILER_DIR}"
+            NO_DEFAULT_PATH
+        )
+        if(CALCULATOR_WINDRES_EXECUTABLE)
+            set(CMAKE_RC_COMPILER "${CALCULATOR_WINDRES_EXECUTABLE}" CACHE FILEPATH "Resource compiler" FORCE)
+        endif()
+    endif()
+    enable_language(RC)
+endif()
+
 # C++ Configuration
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -18,6 +32,16 @@ set(MATHLIB_ROOT "${CMAKE_SOURCE_DIR}/Mathlibrary")
 add_executable(Calculator
     main.cpp
 )
+
+if(WIN32)
+    file(TO_CMAKE_PATH "${CMAKE_SOURCE_DIR}/assets/calculator.ico" CALCULATOR_ICON_FILE)
+    configure_file(
+        "${CMAKE_SOURCE_DIR}/assets/calculator.rc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/calculator.rc"
+        @ONLY
+    )
+    target_sources(Calculator PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/calculator.rc")
+endif()
 
 # MathLibrary Headers
 target_include_directories(Calculator PRIVATE
@@ -41,6 +65,16 @@ pkg_check_modules(GTK4 REQUIRED IMPORTED_TARGET gtk4)
 # Link GTK4
 target_link_libraries(Calculator PRIVATE
     PkgConfig::GTK4
+)
+
+# Copy the app icon beside the executable for GTK's icon lookup.
+add_custom_command(TARGET Calculator POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+    "$<TARGET_FILE_DIR:Calculator>/icons"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_SOURCE_DIR}/assets/calculator.png"
+    "$<TARGET_FILE_DIR:Calculator>/icons/my-c-calculator.png"
+    COMMENT "Copying Calculator icon"
 )
 
 # Copy MathLibrary DLL

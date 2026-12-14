@@ -91,8 +91,13 @@ static void activate (GtkApplication *app,
 {
   GtkWidget *window;
 
+  GtkIconTheme *icon_theme =
+      gtk_icon_theme_get_for_display (gdk_display_get_default ());
+  gtk_icon_theme_add_search_path (icon_theme, static_cast<const char *> (user_data));
+
   window = gtk_application_window_new (app);
   gtk_window_set_title (GTK_WINDOW (window), "Calculator");
+  gtk_window_set_icon_name (GTK_WINDOW (window), "my-c-calculator");
   gtk_window_set_default_size (GTK_WINDOW (window), 500, 500);
   gtk_window_maximize (GTK_WINDOW (window));
 
@@ -113,6 +118,14 @@ static void activate (GtkApplication *app,
 
   gtk_grid_attach(GTK_GRID(grid), box, 1, 1, 2, 2);
   gtk_window_set_child(GTK_WINDOW(window), grid);
+
+  gchar *icon_path =
+      g_build_filename (static_cast<const char *> (user_data), "my-c-calculator.png", NULL);
+  GtkWidget *app_icon = gtk_image_new_from_file (icon_path);
+  g_free (icon_path);
+  gtk_image_set_pixel_size (GTK_IMAGE (app_icon), 96);
+  gtk_widget_set_halign (app_icon, GTK_ALIGN_CENTER);
+  gtk_box_append (GTK_BOX (box), app_icon);
 
   GtkWidget* top_spacer = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
   gtk_widget_set_vexpand(top_spacer, TRUE);
@@ -163,10 +176,35 @@ main (int    argc,
   GtkApplication *app;
   int status;
 
+  gchar *program_path = g_find_program_in_path (argv[0]);
+  if (program_path == nullptr)
+    {
+      g_printerr ("Could not locate the running calculator executable.\n");
+      return 1;
+    }
+
+  gchar *program_directory = g_path_get_dirname (program_path);
+  gchar *icon_directory = g_build_filename (program_directory, "icons", NULL);
+  gchar *icon_path = g_build_filename (icon_directory, "my-c-calculator.png", NULL);
+  if (!g_file_test (icon_path, G_FILE_TEST_IS_REGULAR))
+    {
+      g_printerr ("Calculator icon file not found: %s\n", icon_path);
+      g_free (icon_path);
+      g_free (icon_directory);
+      g_free (program_directory);
+      g_free (program_path);
+      return 1;
+    }
+
   app = gtk_application_new ("org.gtk.example", G_APPLICATION_DEFAULT_FLAGS);
-  g_signal_connect (app, "activate", G_CALLBACK (activate), NULL);
+  g_signal_connect (app, "activate", G_CALLBACK (activate), icon_directory);
   status = g_application_run (G_APPLICATION (app), argc, argv);
   g_object_unref (app);
+
+  g_free (icon_path);
+  g_free (icon_directory);
+  g_free (program_directory);
+  g_free (program_path);
 
   return status;
 }
